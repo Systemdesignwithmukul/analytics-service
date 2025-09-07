@@ -1,0 +1,62 @@
+# Please put ALL APPLICATION Properties here
+# They might be empty or configured from AWS, however, all propertiest must be listed here
+server:
+  servlet:
+    context-path: /${spring.application.name}
+  port: 8085
+
+spring:
+  application:
+    name: analytics-service
+  datasource:
+    url: jdbc:mysql://localhost:3306/analytics_service
+    username: root
+    password: Mukul@2002
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      connection-timeout: 20000
+      minimum-idle: 5
+      maximum-pool-size: 10
+      idle-timeout: 10000
+      max-lifetime: 1000
+      auto-commit: true
+  kafka:
+    bootstrap-servers: localhost:9092 # Address of the Kafka broker inside the Docker network.
+    properties:
+      schema.registry.url: http://localhost:8081 # Address of the Schema Registry inside the Docker network.
+    consumer:
+      group-id: fraud-analytics-group
+      auto-offset-reset: earliest # Start reading from the beginning of the topic if no previous offset is found.
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: io.confluent.kafka.serializers.KafkaAvroDeserializer
+      properties:
+        specific.avro.reader: true
+    transaction-events:
+      topic: transaction-events
+  jpa:
+    hibernate:
+      ddl-auto: validate
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
+    database-platform: org.hibernate.dialect.MySQLDialect
+  liquibase:
+    change-log: classpath:db/changelog-master.xml
+    enabled: true
+
+platform:
+  db:
+    name: analytics_service
+
+management:
+  endpoints:
+    jmx:
+      exposure:
+        include:
+          - health
+          - info
+    web:
+      exposure:
+        include:
+          - health
+          - info
+
